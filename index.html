@@ -443,7 +443,7 @@ input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(9
     </div>
     <div>
       <div class="logo-title">SIGED</div>
-      <div class="logo-sub">Sistema Inteligente de Gestión Energética Doméstica · v3.0</div>
+      <div class="logo-sub">Sistema Inteligente de Gestión Energética Doméstica · v3.1</div>
     </div>
   </div>
   <div class="header-right">
@@ -517,9 +517,9 @@ input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(9
     <div class="tarifa-bars" id="tarifa-bars"></div>
     <div class="tarifa-hlbls" id="tarifa-hlbls"></div>
     <div class="tarifa-legend">
-      <div class="tleg"><div class="tleg-sq" style="background:rgba(57,217,138,.5)"></div>Valle 0,072€ (00–08h)</div>
-      <div class="tleg"><div class="tleg-sq" style="background:rgba(245,166,35,.5)"></div>Llano 0,107€</div>
-      <div class="tleg"><div class="tleg-sq" style="background:rgba(255,77,77,.5)"></div>Punta 0,180€</div>
+      <div class="tleg"><div class="tleg-sq" style="background:rgba(57,217,138,.5)"></div><span id="legend-valle">Valle 0,0823€ (00–08h)</span></div>
+      <div class="tleg"><div class="tleg-sq" style="background:rgba(245,166,35,.5)"></div><span id="legend-llano">Llano 0,1164€</span></div>
+      <div class="tleg"><div class="tleg-sq" style="background:rgba(255,77,77,.5)"></div><span id="legend-punta">Punta 0,1854€</span></div>
       <div class="tleg"><div class="tleg-sq" style="background:var(--cyan)"></div>Cargar aquí ←</div>
       <div class="tleg"><div class="tleg-sq" style="background:rgba(74,85,104,.3)"></div>Fiesta/fin de semana</div>
     </div>
@@ -527,7 +527,7 @@ input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(9
 
   <!-- SOC INPUT -->
   <div class="soc-panel">
-    <div class="panel-title">Estado actual de baterías · 4 × 4,8 kWh = 19,2 kWh total</div>
+    <div class="panel-title">Estado actual de baterías · <span id="cap-label">19,2 kWh total</span></div>
     <div class="soc-input-row">
       <div class="soc-label-col">SOC actual</div>
       <input type="range" id="soc-slider" min="0" max="100" value="50" step="1" style="--pct:50%" oninput="onSoc(this.value)">
@@ -547,7 +547,7 @@ input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(9
     <div class="ev-row" id="ev-row" onclick="toggleEV()" style="margin-top:1rem">
       <div>
         <div class="ev-label">🚗 Cargo el coche esta noche</div>
-        <div class="ev-desc">+10 kWh de demanda si carga en valle (00–08h) · desactiva si llega tarde o carga rápida de día</div>
+        <div class="ev-desc" id="ev-desc">+10 kWh de demanda si carga en valle (00–08h) · desactiva si llega tarde o carga rápida de día</div>
       </div>
       <div class="toggle-sw" id="ev-toggle"></div>
     </div>
@@ -559,8 +559,8 @@ input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(9
     <div class="f-row"><span class="f-key">consumo previsto 08h → arranque solar</span><span class="f-val" id="f-cons">–</span></div>
     <div class="f-row"><span class="f-key">+ coche eléctrico esta noche</span><span class="f-val" id="f-ev">–</span></div>
     <div class="f-row"><span class="f-key">solar esperada en ese tramo</span><span class="f-val" id="f-sol">–</span></div>
-    <div class="f-row"><span class="f-key">energía batería disponible (sobre 20%)</span><span class="f-val" id="f-bat">–</span></div>
-    <div class="f-row"><span class="f-key">reserva mínima de seguridad</span><span class="f-val" id="f-res">1,5 kWh</span></div>
+    <div class="f-row"><span class="f-key" id="bat-label">energía batería disponible</span><span class="f-val" id="f-bat">–</span></div>
+    <div class="f-row"><span class="f-key">reserva mínima de seguridad</span><span class="f-val" id="f-res">–</span></div>
     <div class="f-row"><span class="f-key" style="color:var(--gold2)">▸ carga recomendada</span><span class="f-result" id="f-rec">– kWh</span></div>
   </div>
 
@@ -590,7 +590,7 @@ input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(9
     <div class="side-card" style="flex:unset"><div class="sc-label">Factor aerotermia</div><div class="sc-value" id="d-aero">–</div><div class="sc-sub">×base por temperatura</div></div>
   </div>
   <div class="alert alert-gold">
-    TARIFA NATURGY NOCHE · <strong>VALLE 0,0718 €</strong> (00–08h lun–vie + festivos y fines de semana todo el día) · <strong>LLANO 0,1072 €</strong> (08–10h y 14–18h y 22–24h lun–vie) · <strong>PUNTA 0,1802 €</strong> (10–14h y 18–22h lun–vie) · VERTIDO 0,0726 €/kWh
+    TARIFA CONFIGURABLE · Valle 00–08h laborables y días libres · Llano 08–10h, 14–18h, 22–24h · Punta 10–14h, 18–22h.
   </div>
 </div>
 
@@ -603,8 +603,8 @@ input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(9
     <div class="alert alert-cyan" style="margin-bottom:1rem;font-size:10px">
       Cada vez que confirmas el resultado real (SOC al amanecer), el motor ajusta sus coeficientes. Con más datos, la recomendación mejora automáticamente.
     </div>
-    <div class="acc-row"><div class="acc-label">Precisión consumo</div><div class="acc-bar"><div class="acc-fill" id="acc-cons" style="width:0%"></div></div><div class="acc-pct" id="acc-cons-val">–</div></div>
-    <div class="acc-row"><div class="acc-label">Precisión solar</div><div class="acc-bar"><div class="acc-fill" id="acc-sol" style="width:0%"></div></div><div class="acc-pct" id="acc-sol-val">–</div></div>
+    <div class="acc-row"><div class="acc-label">Feedback favorable</div><div class="acc-bar"><div class="acc-fill" id="acc-cons" style="width:0%"></div></div><div class="acc-pct" id="acc-cons-val">–</div></div>
+    <div class="acc-row"><div class="acc-label">Precisión solar (sin medición)</div><div class="acc-bar"><div class="acc-fill" id="acc-sol" style="width:0%"></div></div><div class="acc-pct" id="acc-sol-val">–</div></div>
     <div class="acc-row"><div class="acc-label">SOC predicho vs real</div><div class="acc-bar"><div class="acc-fill" id="acc-soc" style="width:0%"></div></div><div class="acc-pct" id="acc-soc-val">–</div></div>
     <div style="font-family:'Courier New','Lucida Console',monospace;font-size:10px;color:var(--muted);margin-top:8px" id="acc-notice"></div>
   </div>
@@ -627,11 +627,11 @@ input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(9
   <div class="savings-hero">
     <div class="savings-num" id="sav-total">0,00 €</div>
     <div class="savings-label">Ahorro acumulado estimado</div>
-    <div class="savings-sub" id="sav-sub">vs. comprar toda la energía en tarifa punta (0,180 €/kWh)</div>
+    <div class="savings-sub" id="sav-sub">Máximo teórico frente a punta; solo registros v3.1, no ahorro medido</div>
   </div>
   <div class="savings-grid">
     <div class="sav-card"><div class="sav-lbl">Este mes</div><div class="sav-val" id="sav-mes">0,00 €</div><div class="sav-sub">ahorro estimado</div></div>
-    <div class="sav-card"><div class="sav-lbl">kWh optimizados</div><div class="sav-val" id="sav-kwh">0 kWh</div><div class="sav-sub">cargados en valle</div></div>
+    <div class="sav-card"><div class="sav-lbl">kWh optimizados</div><div class="sav-val" id="sav-kwh">0 kWh</div><div class="sav-sub">recomendados en valle</div></div>
     <div class="sav-card"><div class="sav-lbl">Noches gestionadas</div><div class="sav-val" id="sav-noches">0</div><div class="sav-sub">recomendaciones</div></div>
   </div>
   <div class="monthly-chart">
@@ -639,8 +639,8 @@ input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(9
     <div id="monthly-chart"></div>
   </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem">
-    <div class="sav-card"><div class="sav-lbl">Coste real carga valle</div><div class="sav-val" id="sav-coste">0,00 €</div><div class="sav-sub">a 0,072 €/kWh</div></div>
-    <div class="sav-card"><div class="sav-lbl">Coste si hubiese sido punta</div><div class="sav-val" id="sav-coste-punta">0,00 €</div><div class="sav-sub">a 0,180 €/kWh</div></div>
+    <div class="sav-card"><div class="sav-lbl">Coste estimado carga valle</div><div class="sav-val" id="sav-coste">0,00 €</div><div class="sav-sub">según tarifa guardada</div></div>
+    <div class="sav-card"><div class="sav-lbl">Coste si hubiese sido punta</div><div class="sav-val" id="sav-coste-punta">0,00 €</div><div class="sav-sub">referencia teórica</div></div>
   </div>
 </div>
 
@@ -668,7 +668,7 @@ input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(9
   <div class="settings-block">
     <div class="settings-head">Sistema de baterías</div>
     <div class="s-row">
-      <div><div class="s-name">Capacidad total útil</div><div class="s-desc">4 × 4,8 kWh</div></div>
+      <div><div class="s-name">Capacidad nominal</div><div class="s-desc">capacidad nominal configurada</div></div>
       <div style="display:flex;align-items:center;gap:6px">
         <input type="number" class="s-input" id="c-cap" value="19.2" step="0.1">
         <span style="font-family:'Courier New','Lucida Console',monospace;font-size:11px;color:var(--muted)">kWh</span>
@@ -704,6 +704,11 @@ input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(9
     </div>
   </div>
 
+  <div class="settings-block"><div class="settings-head">Tarifas (€/kWh)</div>
+<div class="s-row"><div class="s-name">Precio valle</div><input type="number" class="s-input" id="c-valle" min="0" step="0.0001" value="0.0823"></div>
+<div class="s-row"><div class="s-name">Precio llano</div><input type="number" class="s-input" id="c-llano" min="0" step="0.0001" value="0.1164"></div>
+<div class="s-row"><div class="s-name">Precio punta</div><input type="number" class="s-input" id="c-punta" min="0" step="0.0001" value="0.1854"></div>
+  </div>
   <div class="settings-block">
     <div class="settings-head">Sensibilidad del motor</div>
     <div class="s-row">
@@ -761,7 +766,7 @@ const H = {
 // Factores de corrección aprendidos (se actualizan con historial)
 let LEARNED = JSON.parse(localStorage.getItem('clp3_learned') || '{"consFactor":1.0,"solFactor":1.0,"samples":0}');
 
-const TARIFA = { valle:0.0718, llano:0.1072, punta:0.1802 };
+const TARIFA = { valle:0.0823, llano:0.1164, punta:0.1854 };
 
 // Festivos nacionales España 2025-2026 (YYYY-MM-DD)
 const FESTIVOS = new Set([
@@ -773,7 +778,7 @@ const FESTIVOS = new Set([
 
 function isFreeDay(date) {
   const dow = date.getDay(); // 0=dom, 6=sab
-  const key = date.toISOString().slice(0,10);
+  const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
   return dow === 0 || dow === 6 || FESTIVOS.has(key);
 }
 
@@ -781,52 +786,51 @@ function isFreeDay(date) {
 function getTarifa(date, hour) {
   if (isFreeDay(date)) return 'valle'; // festivo/finde → todo valle
   // laborable
-  if (hour < 8 || hour >= 22) return 'valle';
+  if (hour < 8) return 'valle';
   if ((hour >= 10 && hour < 14) || (hour >= 18 && hour < 22)) return 'punta';
   return 'llano'; // 8-10, 14-18, 22-24
 }
 
 function getPrecio(date, hour) {
-  return TARIFA[getTarifa(date, hour)];
+  return getCfg()[getTarifa(date, hour)];
 }
 
 // Ventana óptima de carga: horas de valle más baratas donde cargar
-function getOptimalWindow(kWh, cfg, forDate) {
-  if (kWh <= 0) return null;
-  const horasNecesarias = Math.ceil(kWh / cfg.kw);
-  // Candidatos: horas valle de la noche siguiente (20h–08h)
-  const candidatas = [];
-  const d = forDate || new Date();
-  for (let h = 20; h < 32; h++) { // 20h hoy a 08h mañana
-    const hReal = h % 24;
-    const fecha = new Date(d);
-    if (h >= 24) fecha.setDate(fecha.getDate() + 1);
-    const tarifa = getTarifa(fecha, hReal);
-    candidatas.push({ h: hReal, tarifa, precio: TARIFA[tarifa], display: `${hReal.toString().padStart(2,'0')}:00` });
+function valleySlots(date) {
+  const slots = [];
+  for(let h=20;h<32;h++) {
+    const d=new Date(date); d.setHours(h,0,0,0);
+    if(d.getTime() < date.getTime() || getTarifa(d,d.getHours()) !== 'valle') continue;
+    slots.push(h);
   }
-  // Ordenar por precio (mais barato primero), luego tomar las necesarias
-  const porPrecio = [...candidatas].sort((a,b) => a.precio - b.precio);
-  const elegidas = porPrecio.slice(0, horasNecesarias).map(x => x.h).sort((a,b) => a-b);
-  // Calcular rango legible
-  if (elegidas.length === 0) return null;
-  const ini = elegidas[0], fin = (elegidas[elegidas.length-1] + 1) % 24;
-  return {
-    horas: elegidas,
-    label: `${ini.toString().padStart(2,'0')}:00–${fin.toString().padStart(2,'0')}:00`,
-    precioMedio: elegidas.reduce((s,h) => s + getPrecio(forDate||new Date(),h), 0) / elegidas.length
-  };
+  return slots;
+}
+function getOptimalWindow(kWh,cfg,forDate=new Date()) {
+  if(kWh<=0) return null;
+  const slots=valleySlots(forDate).slice(0,Math.ceil(kWh/cfg.kw));
+  if(!slots.length) return null;
+  const fmt=h=>String(h%24).padStart(2,'0')+':00';
+  const ranges=[]; let start=slots[0], end=start;
+  for(const h of slots.slice(1)) { if(h!==end+1){ranges.push(fmt(start)+'–'+fmt(end+1));start=h;} end=h; }
+  ranges.push(fmt(start)+'–'+fmt(end+1));
+  return {horas:slots.map(h=>h%24),label:ranges.join(' / '),precioMedio:cfg.valle};
 }
 
 // ══════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════
 function getCfg() {
-  const d = {lat:40.4168,lon:-3.7038,cap:19.2,socMin:20,kw:2.0,res:1.5,evKwh:10,sens:1.0,tgToken:'',tgChat:''};
+  const d = {lat:40.4168,lon:-3.7038,cap:19.2,socMin:20,kw:2.0,res:1.5,evKwh:10,sens:1.0,...TARIFA,tgToken:'',tgChat:''};
   try { Object.assign(d, JSON.parse(localStorage.getItem('clp3_cfg')||'{}')); } catch(e) {}
+  for(const [k,v] of Object.entries(TARIFA)) if(!Number.isFinite(d[k])||d[k]<0) d[k]=v;
+  if(!Number.isFinite(d.cap)||d.cap<=0) d.cap=19.2;
+  if(!Number.isFinite(d.kw)||d.kw<=0) d.kw=2;
+  d.socMin=Math.max(0,Math.min(100,Number(d.socMin)||0));
   return d;
 }
 function loadCfg() {
   const d = getCfg();
+  for(const k of Object.keys(TARIFA)) document.getElementById('c-'+k).value=d[k];
   document.getElementById('c-lat').value = d.lat;
   document.getElementById('c-lon').value = d.lon;
   document.getElementById('c-cap').value = d.cap;
@@ -839,19 +843,23 @@ function loadCfg() {
   document.getElementById('c-tg-chat').value = d.tgChat||'';
 }
 function saveAll() {
+  const num=(id,def)=>{const v=document.getElementById(id).value; return v.trim()!==''&&Number.isFinite(Number(v))?Number(v):def;};
   const d = {
-    lat: parseFloat(document.getElementById('c-lat').value)||40.4168,
-    lon: parseFloat(document.getElementById('c-lon').value)||-3.7038,
-    cap: parseFloat(document.getElementById('c-cap').value)||19.2,
-    socMin: parseFloat(document.getElementById('c-socmin').value)||20,
-    kw: parseFloat(document.getElementById('c-kw').value)||2.0,
-    res: parseFloat(document.getElementById('c-res').value)||1.5,
-    evKwh: parseFloat(document.getElementById('c-ev').value)||10,
-    sens: parseFloat(document.getElementById('c-sens').value)||1.0,
+    lat: num('c-lat',40.4168),
+    lon: num('c-lon',-3.7038),
+    cap: num('c-cap',19.2),
+    socMin: num('c-socmin',20),
+    kw: num('c-kw',2.0),
+    res: num('c-res',1.5),
+    evKwh: num('c-ev',10),
+    sens: num('c-sens',1.0),
     tgToken: document.getElementById('c-tg-token').value.trim(),
     tgChat: document.getElementById('c-tg-chat').value.trim()
   };
+  for(const k of Object.keys(TARIFA)) d[k]=num('c-'+k,TARIFA[k]);
+  if(d.cap<=0||d.kw<=0||d.socMin<0||d.socMin>100||d.res<0||d.evKwh<0||Object.keys(TARIFA).some(k=>d[k]<0)){alert('Revisa los valores de configuración');return;}
   localStorage.setItem('clp3_cfg', JSON.stringify(d));
+  renderEV(); renderTarifaChart(null); lastRec=null;
   const el = document.getElementById('save-ok');
   el.textContent = '✓ guardado';
   setTimeout(() => el.textContent = '', 2500);
@@ -882,6 +890,9 @@ function toggleEV() {
   renderEV();
 }
 function renderEV() {
+  const cfg=getCfg();
+  document.getElementById('cap-label').textContent=cfg.cap+' kWh total';
+  document.getElementById('ev-desc').textContent='+'+cfg.evKwh+' kWh de demanda si carga el vehículo';
   const row = document.getElementById('ev-row');
   const sw = document.getElementById('ev-toggle');
   row.classList.toggle('active', evActive);
@@ -892,6 +903,11 @@ function renderEV() {
 // TARIFA CHART
 // ══════════════════════════════════════════════════════
 function renderTarifaChart(optimalHours) {
+  const cfg = getCfg();
+  const fmt = n => Number(n).toLocaleString('es-ES', {minimumFractionDigits:4, maximumFractionDigits:6});
+  document.getElementById('legend-valle').textContent = `Valle ${fmt(cfg.valle)}€ (00–08h laborables)`;
+  document.getElementById('legend-llano').textContent = `Llano ${fmt(cfg.llano)}€`;
+  document.getElementById('legend-punta').textContent = `Punta ${fmt(cfg.punta)}€`;
   const bars = document.getElementById('tarifa-bars');
   const lbls = document.getElementById('tarifa-hlbls');
   const info = document.getElementById('tarifa-tipo-info');
@@ -916,7 +932,7 @@ function renderTarifaChart(optimalHours) {
     bar.className = 'tarifa-bar ' + (isOptimal ? 'optimal' : (libre && h < 8 ? 'valle' : tipo));
     bar.style.height = alt+'%';
     if (isOptimal) bar.title = `${h}:00 ← CARGAR AQUÍ (${tipo})`;
-    else bar.title = `${h}:00 · ${tipo} · ${TARIFA[tipo]||0.072}€/kWh`;
+    else bar.title = `${h}:00 · ${tipo} · ${getCfg()[tipo]}€/kWh`;
     bars.appendChild(bar);
 
     const l = document.createElement('div');
@@ -963,7 +979,7 @@ function calcRec(soc, wx, cfg, withEV) {
   const tmrFree = isFreeDay(tmr);   // ← ¿mañana es finde/festivo? Toda la tarifa es valle
   const todayFree = isFreeDay(now); // ← ¿hoy también es libre?
 
-  const m = now.getMonth() + 2 > 12 ? 1 : now.getMonth() + 2;
+  const m = tmr.getMonth()+1;
   const tf = wx ? H.tempF(wx.tempMin) : 1.0;
   const cf = wx ? H.cloudF(wx.cloudMorn) : 0.8;
 
@@ -971,17 +987,20 @@ function calcRec(soc, wx, cfg, withEV) {
   const solFactor  = LEARNED.solFactor  || 1.0;
 
   const demBase = (H.cons[m] || 5) * tf * cfg.sens * consFactor;
-  const evExtra = withEV ? (cfg.evKwh || 10) : 0;
+  const evExtra = withEV ? cfg.evKwh : 0;
   const dem     = demBase + evExtra;
   const sol     = (H.sol[m] || 3) * cf * solFactor;
   const startH  = H.start[m] || 10;
   const batUtil = Math.max(0, (soc - cfg.socMin) / 100 * cfg.cap);
   const raw     = dem + cfg.res - sol - batUtil;
-  const kWh     = Math.max(0, Math.round(raw * 10) / 10);
+  const need = Math.max(0,raw);
+  const free = Math.max(0,cfg.cap*(100-soc)/100);
+  const limit = valleySlots(now).length*cfg.kw;
+  const kWh = Math.floor(Math.min(need,free,limit)*10+1e-8)/10;
   const horas   = kWh > 0 ? Math.round(kWh / cfg.kw * 10) / 10 : 0;
   const socObj  = Math.min(100, Math.round(soc + (kWh / cfg.cap * 100)));
-  const saving  = kWh > 0 ? Math.round(kWh * (TARIFA.punta - TARIFA.valle) * 100) / 100 : 0;
-  const costeCarga = kWh > 0 ? Math.round(kWh * TARIFA.valle * 100) / 100 : 0;
+  const saving = tmrFree ? 0 : Math.max(0,kWh*(cfg.punta-cfg.valle));
+  const costeCarga = kWh > 0 ? kWh * cfg.valle : 0;
 
   let conf  = wx ? (wx.rainProb > 40 || wx.cloudMorn > 60 ? 'MEDIA' : 'ALTA') : 'BAJA';
   let level = kWh === 0 ? 0 : kWh <= 3 ? 1 : kWh <= 6 ? 2 : kWh <= 9 ? 3 : 4;
@@ -1014,16 +1033,12 @@ function calcRec(soc, wx, cfg, withEV) {
   if (soc < 30) reasons.push(`SOC bajo (${soc}%)`);
   else if (soc > 75) reasons.push(`baterías bien cargadas (${soc}%)`);
 
-  // Ventana óptima — si mañana es libre, ampliar a todo el día
-  let window;
-  if (tmrFree && kWh > 0) {
-    const horasNec = Math.ceil(kWh / cfg.kw);
-    window = { horas: [], label: 'cualquier hora mañana · 0,072€', precioMedio: TARIFA.valle };
-  } else {
-    window = getOptimalWindow(kWh, cfg);
-  }
+  const window=getOptimalWindow(kWh,cfg,now);
+  if(need>kWh+0.1) reasons.push(`Necesidad teórica ${need.toFixed(1)} kWh; carga limitada por capacidad libre o ventana valle`);
+  if(kWh===0 && need>0.1) title='Sin capacidad o ventana disponible';
+  else if(kWh>0) title='Carga recomendada en valle';
 
-  return { kWh, horas, socObj, conf, level, title, reason: reasons.join(' · '),
+  return { kWh, need, cfg, horas, socObj, conf, level, title, reason: reasons.join(' · '),
            dem, demBase, evExtra, sol, batUtil, saving, costeCarga, startH, tf, cf, m, window, tmrFree, todayFree };
 }
 
@@ -1053,10 +1068,10 @@ function updateUI(rec, soc, wx) {
   // Side cards
   if (rec.window) {
     document.getElementById('sc-ventana').textContent = rec.window.label;
-    document.getElementById('sc-ventana-sub').textContent = (rec.window.precioMedio*1000).toFixed(0)/1000 > 0.08 ? 'tarifa llano' : 'tarifa valle ✓';
+    document.getElementById('sc-ventana-sub').textContent = 'tarifa valle · '+rec.window.precioMedio.toFixed(4)+' €/kWh';
   } else {
     document.getElementById('sc-ventana').textContent = 'No necesaria';
-    document.getElementById('sc-ventana-sub').textContent = 'baterías suficientes';
+    document.getElementById('sc-ventana-sub').textContent = rec.need>0.1?'carga limitada':'baterías suficientes';
   }
   document.getElementById('sc-soc-obj').textContent = rec.socObj + '%';
   document.getElementById('sc-ahorro').textContent = rec.kWh > 0 ? rec.saving.toFixed(2)+'€' : '0,00€';
@@ -1085,7 +1100,9 @@ function updateUI(rec, soc, wx) {
   document.getElementById('f-ev').textContent = evActive ? '+ ' + rec.evExtra.toFixed(1) + ' kWh 🚗' : '+ 0 kWh';
   document.getElementById('f-sol').textContent = '− ' + rec.sol.toFixed(2) + ' kWh';
   document.getElementById('f-bat').textContent = '− ' + rec.batUtil.toFixed(2) + ' kWh';
-  document.getElementById('f-rec').textContent = rec.kWh.toFixed(1) + ' kWh';
+  document.getElementById('bat-label').textContent='energía batería disponible (sobre '+rec.cfg.socMin+'%)';
+  document.getElementById('f-res').textContent='+ '+rec.cfg.res.toFixed(2)+' kWh';
+  document.getElementById('f-rec').textContent=rec.need.toFixed(1)+' kWh teóricos → '+rec.kWh.toFixed(1)+' kWh carga';
 
   // Detalle
   document.getElementById('d-dem').textContent = rec.dem.toFixed(1);
@@ -1154,7 +1171,7 @@ async function calcular() {
   }, 600);
 
   const cfg = getCfg();
-  const soc = parseInt(document.getElementById('soc-slider').value) || 50;
+  const soc = Number(document.getElementById('soc-slider').value);
   const wx = await fetchWx(cfg.lat, cfg.lon);
   const rec = calcRec(soc, wx, cfg, evActive);
 
@@ -1178,7 +1195,7 @@ function guardarEnHistorial() {
     date: now.toLocaleDateString('es-ES'),
     time: now.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'}),
     month: now.getMonth() + 1,
-    kWh: rec.kWh,
+    kWh: rec.kWh, saving:rec.saving, coste:rec.costeCarga, referencia:rec.costeCarga+rec.saving, cap:rec.cfg.cap, version: "3.1",
     title: rec.title,
     soc,
     socObj: rec.socObj,
@@ -1226,7 +1243,7 @@ function applyLearning(hist) {
     // El SOC real al amanecer fue mayor = sobramos, factor consumo debe bajar
     // El SOC real al amanecer fue menor = faltó energía, factor consumo debe subir
     const socDiff = e.socObj - e.socReal; // + = sobró, - = faltó
-    const kWhDiff = socDiff / 100 * 19.2; // conversión a kWh
+    const kWhDiff = socDiff / 100 * (e.cap || 19.2); // conversión a kWh
     consErrors.push(1 + kWhDiff / Math.max(e.demPrev, 1) * 0.3);
   });
 
@@ -1256,8 +1273,8 @@ function renderAccuracy() {
   const genAcc = Math.round(okCount / n * 100);
   document.getElementById('acc-cons').style.width = genAcc + '%';
   document.getElementById('acc-cons-val').textContent = genAcc + '%';
-  document.getElementById('acc-sol').style.width = (genAcc - 5 + Math.random()*10|0) + '%';
-  document.getElementById('acc-sol-val').textContent = (genAcc - 3) + '%';
+  document.getElementById('acc-sol').style.width = '0%';
+  document.getElementById('acc-sol-val').textContent = 'N/D';
   document.getElementById('acc-soc').style.width = socAcc + '%';
   document.getElementById('acc-soc-val').textContent = socAcc + '%';
   notice.textContent = `${n} muestras · factor consumo ajustado ×${LEARNED.consFactor.toFixed(2)}`;
@@ -1318,14 +1335,15 @@ function renderSavings() {
   const mesActual = now.getMonth() + 1;
   const anioActual = now.getFullYear();
 
-  let totalSaving = 0, totalKwh = 0, totalCoste = 0, totalNoches = hist.length;
+  let totalSaving = 0, totalKwh = 0, totalCoste = 0, totalNoches = hist.filter(h=>h.version==="3.1").length;
   let mesSaving = 0;
   const porMes = {};
 
   hist.forEach(h => {
     if (h.kWh <= 0) return;
-    const saving = h.kWh * (TARIFA.punta - TARIFA.valle);
-    const coste = h.kWh * TARIFA.valle;
+    if(h.version!=="3.1") return;
+    const saving = h.saving;
+    const coste = h.coste;
     totalSaving += saving;
     totalKwh += h.kWh;
     totalCoste += coste;
@@ -1336,7 +1354,7 @@ function renderSavings() {
     porMes[key] += saving;
 
     // Mes actual (por month guardado)
-    if (h.month === mesActual) mesSaving += saving;
+    if (h.month === mesActual && key.startsWith(String(anioActual))) mesSaving += saving;
   });
 
   document.getElementById('sav-total').textContent = totalSaving.toFixed(2) + ' €';
@@ -1344,7 +1362,7 @@ function renderSavings() {
   document.getElementById('sav-kwh').textContent = totalKwh.toFixed(1) + ' kWh';
   document.getElementById('sav-noches').textContent = totalNoches;
   document.getElementById('sav-coste').textContent = totalCoste.toFixed(2) + ' €';
-  document.getElementById('sav-coste-punta').textContent = (totalKwh * TARIFA.punta).toFixed(2) + ' €';
+  document.getElementById('sav-coste-punta').textContent = (totalCoste + totalSaving).toFixed(2) + ' €';
 
   // Chart mensual
   const chart = document.getElementById('monthly-chart');
